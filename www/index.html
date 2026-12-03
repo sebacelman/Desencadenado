@@ -38,7 +38,7 @@ h1 em{font-style:normal;color:var(--accent);font-size:1.1rem;vertical-align:top;
 .big{font-family:var(--display);font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap;text-align:right}
 .big small{display:block;font-family:var(--body);font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
-.progsw{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.progsw{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .dnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .dnav b{font:700 1.25rem var(--display);text-transform:uppercase;letter-spacing:.04em;text-align:center;flex:1}
 .dnav button{min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:700 1.2rem var(--display);cursor:pointer}
@@ -175,9 +175,10 @@ td.num,th.num{text-align:right}
     <div class="big"><small id="weekLbl">Semana</small><span id="weekPct">0%</span></div>
   </header>
   <div class="progsw" id="progSw">
-    <button type="button" id="pDes" data-prog="des">Desenc.</button>
+    <button type="button" id="pDes" data-prog="des">Desencadenado</button>
     <button type="button" id="pKb" data-prog="kb">Kettlebell</button>
     <button type="button" id="pDia" data-prog="dia">Diario</button>
+    <button type="button" id="pFza" data-prog="fza">Fuerza</button>
   </div>
   <div class="views" role="tablist">
     <button type="button" id="vTrain" role="tab" aria-selected="true">Entrenar</button>
@@ -204,6 +205,13 @@ td.num,th.num{text-align:right}
   </div>
 
   <div id="prog" hidden style="display:flex;flex-direction:column;gap:14px">
+    <div class="panel" id="fzaProg" hidden>
+      <h2>Fuerza</h2>
+      <div class="dstat"><div><b id="fzW">0</b><span>Esta semana</span></div><div><b id="fz4">0</b><span>Últimas 4 semanas</span></div><div><b id="fzT">0</b><span>Sesiones totales</span></div></div>
+      <label class="label" for="fzSel">Ejercicio</label>
+      <select id="fzSel"></select>
+      <div class="tablewrap"><table id="fzTable"></table></div>
+    </div>
     <div class="panel" id="diaProg" hidden>
       <h2>Rutina diaria</h2>
       <div class="dstat"><div><b id="stCur">0</b><span>Racha actual</span></div><div><b id="stBest">0</b><span>Mejor racha</span></div><div><b id="stTot">0</b><span>Días en total</span></div></div>
@@ -227,7 +235,7 @@ td.num,th.num{text-align:right}
     </div>
     <div class="panel">
       <h2>Excel</h2>
-      <div class="note">Planilla con cuatro hojas: cada serie registrada, el resumen por ejercicio y semana, la rutina diaria y el avance semanal.</div>
+      <div class="note">Planilla con cinco hojas: cada serie registrada, el resumen por ejercicio y semana, la rutina diaria, la rutina de fuerza y el avance semanal.</div>
       <div class="row"><button class="btn primary" id="xlsBtn" type="button">Exportar Excel</button><span class="note" id="xlsMsg"></span></div>
     </div>
     <div class="panel">
@@ -580,9 +588,34 @@ function diaPlan(ds){return[
  e("Dominadas",1,"1 serie · dejá 1 o 2 reps en reserva, sin llegar al fallo",{k:"dominada",m:"reps"}),
  e("Swings",1,"20–30 reps · anotá la pesa en peso / variante",{k:"swing",m:"reps"})]}
 const dkey=(ds,i)=>"dia-"+ds+"-e"+i;
-function dayState(ds){const P=diaPlan(ds);let n=0,t=0;P.forEach((x,i)=>{const ss=(REG[dkey(ds,i)]||{}).sets||[];for(let s=0;s<x.s;s++){t++;if(ss[s]&&ss[s].ok)n++}});return n===0?0:n===t?2:1}
+Object.assign(LIB,{
+ flexion:{n:"Flexión de brazos",en:"push up proper form",q:"Pecho, tríceps, hombros y core.",
+  c:["Manos un poco más abiertas que los hombros, cuerpo recto de la cabeza a los talones.","Codos a unos 45° del cuerpo, no abiertos a los costados.","Bajá hasta que el pecho quede a un puño del piso y empujá.","Escápulas hacia atrás y abajo: hombros lejos de las orejas."],
+  e:["Cadera caída.","Codos abiertos a 90°."],f:"Con las manos sobre una silla o con las rodillas apoyadas."},
+ valija:{n:"Caminata de valija",en:"kettlebell suitcase carry",q:"Core lateral (oblicuos), agarre y trapecio.",
+  c:["Pesa en una mano al costado del cuerpo, como una valija.","Caminá derecho, sin inclinarte hacia la pesa ni hacia el otro lado.","Hombros nivelados, abdomen firme, pasos normales.","30 m con una mano y 30 m con la otra = 1 serie."],
+  e:["Inclinarse hacia la pesa.","Encoger el hombro."],f:"Pesa más liviana o tramos más cortos."},
+ lenador:{n:"Leñador inverso",en:"kettlebell low to high woodchop",q:"Oblicuos y rotación del tronco.",
+  c:["Pies un poco más abiertos que los hombros, pesa agarrada con las dos manos.","Empezá con la pesa al costado de la cadera, rodillas algo flexionadas y el torso girado hacia ese lado.","Llevala en diagonal hasta la altura del hombro contrario, extendiendo las piernas y girando el torso; el pie de atrás pivotea.","Volvé controlado. Todas las de un lado y después el otro."],
+  e:["Girar solo con los brazos.","Revolear la pesa."],f:"Más liviana o con recorrido más corto (hasta el pecho)."}});
+const FZA_PLAN=[
+ e("Swing pesado",5,"10 reps · la pesa más pesada que manejes con buena técnica",{k:"swing",m:"reps",b:"1 · Potencia"}),
+ e("Goblet squat",3,"8–10 reps · alterná con las dominadas",{k:"squat",m:"reps",b:"2 · Superserie"}),
+ e("Dominadas",4,"3 reps · sin llegar al fallo · cuando salga fácil: 4×4, 4×5, 5×5",{k:"dominada",m:"reps",b:"2 · Superserie"}),
+ e("Peso muerto a una pierna",3,"8 por lado · alterná con las flexiones",{k:"dead1",m:"reps",b:"3 · Superserie"}),
+ e("Flexiones",3,"10–15 reps · codos a 45° · con 3×15, pasá a pies elevados",{k:"flexion",m:"reps",b:"3 · Superserie"}),
+ e("Remo a una mano",3,"8–10 por lado",{k:"row",m:"reps",b:"4 · Circuito"}),
+ e("Caminata de valija",3,"30 m por lado",{k:"valija",m:null,b:"4 · Circuito"}),
+ e("Leñador inverso",3,"8–10 por lado · pesa liviana",{k:"lenador",m:"reps",b:"4 · Circuito"})];
+const fkey=(ds,i)=>"fza-"+ds+"-e"+i;
+function fzaState(ds){let n=0,t=0;FZA_PLAN.forEach((x,i)=>{const ss=(REG[fkey(ds,i)]||{}).sets||[];for(let s=0;s<x.s;s++){t++;if(ss[s]&&ss[s].ok)n++}});return n===0?0:n===t?2:1}
+function prevFza(x,i,k){const m=/^fza-(\d{4}-\d\d-\d\d)-e\d+$/.exec(k);if(!m)return null;const n=dayNum(m[1]);
+  for(let j=1;j<=120;j++){const ds=dsOf(n-j);const L=REG[fkey(ds,i)];if(L&&regText(L,x))return{lbl:j===1?"ayer":ds.slice(8)+"/"+ds.slice(5,7),L,y:x}}return null}
+function fzaWeek(){const T=dayNum(today());const dow=(new Date(T*864e5).getUTCDay()+6)%7;let n=0;for(let d=T-dow;d<=T;d++)if(fzaState(dsOf(d))===2)n++;return n}
+function fzaDates(){const s=new Set();Object.keys(REG).forEach(k=>{const m=/^fza-(\d{4}-\d\d-\d\d)-e\d+$/.exec(k);if(m)s.add(m[1])});return[...s].sort()}
+function dayState(ds){if(fzaState(ds)===2)return 2;const P=diaPlan(ds);let n=0,t=0;P.forEach((x,i)=>{const ss=(REG[dkey(ds,i)]||{}).sets||[];for(let s=0;s<x.s;s++){t++;if(ss[s]&&ss[s].ok)n++}});return n===0?0:n===t?2:1}
 function diaStats(){const T=dayNum(today());let cur=0;let d=dayState(dsOf(T))===2?T:T-1;while(dayState(dsOf(d))===2){cur++;d--}
-  const dates=new Set();Object.keys(REG).forEach(k=>{const m=/^dia-(\d{4}-\d\d-\d\d)-e\d$/.exec(k);if(m)dates.add(m[1])});
+  const dates=new Set();Object.keys(REG).forEach(k=>{const m=/^(?:dia|fza)-(\d{4}-\d\d-\d\d)-e\d+$/.exec(k);if(m)dates.add(m[1])});
   const done=[...dates].filter(ds=>dayState(ds)===2).map(dayNum).sort((a,b)=>a-b);let best=0,run=0,prev=null;done.forEach(n=>{run=prev!==null&&n===prev+1?run+1:1;best=Math.max(best,run);prev=n});
   return{cur,best,tot:done.length,start:cur?dsOf(d+1):null}}
 function prevDia(x,i,k){const m=/^dia-(\d{4}-\d\d-\d\d)-e\d$/.exec(k);if(!m)return null;let n=dayNum(m[1]);
@@ -606,6 +639,7 @@ const KB_REST="Semana 11: descarga. Descanso activo: practicá los ejercicios qu
 
 const REST_NOTE="Semana 11: descanso activo. Caminatas largas, sesiones de flexibilidad, nada de alta intensidad.";
 const PROGS={des:{t:"Desencadenado",sub:"Tocá la serie o anotá las reps · peso y variante por ejercicio",weeks:PROGRAM,rest:REST_NOTE,restLbl:"descanso",kp:"",ck:"desenc-v1-ciclo",dw:6},
+  fza:{t:"Fuerza",sub:"2 veces por semana · pesas rusas y peso corporal",weeks:[],rest:"",restLbl:"",kp:"fza-x-",ck:"desenc-fza-ciclo",dw:1},
   dia:{t:"Diario",sub:"Rutina base de todos los días · 5 a 10 minutos",weeks:[],rest:"",restLbl:"",kp:"dia-x-",ck:"desenc-dia-ciclo",dw:1},
   kb:{t:"Kettlebell",sub:"Efecto Kettlebell · tocá el nombre del ejercicio para ver la técnica",weeks:KB,rest:KB_REST,restLbl:"descarga",kp:"kb-",ck:"desenc-kb-ciclo",dw:1}};
 const key=(w,d,i,c=ui.cycle,p=ui.prog)=>`${PROGS[p].kp}c${c}-s${w}-d${d}-e${i}`;
@@ -619,7 +653,7 @@ const sumOf=s=>numsOf(s).reduce((a,b)=>a+b,0);
 let REG={}; // key -> {sets:[{ok,r}], peso, variante, fecha}
 const wIndex=(w,P=PROGRAM)=>{const i=P.findIndex(W=>W.w===w);return i<0?P.length:i};
 const CYCS={des:1,kb:1};for(const p in PROGS){try{CYCS[p]=+localStorage.getItem(PROGS[p].ck)||1}catch(_){}}
-let ui={diaDate:null,prog:"des",view:"train",wi:wIndex(6),d:0,open:{},ex:null,cycle:CYCS.des,pos:{des:{w:6,d:0},kb:{w:1,d:0},dia:{w:1,d:0}}};
+let ui={diaDate:null,prog:"des",view:"train",wi:wIndex(6),d:0,open:{},ex:null,cycle:CYCS.des,pos:{des:{w:6,d:0},kb:{w:1,d:0},dia:{w:1,d:0},fza:{w:1,d:0}}};
 try{const s=JSON.parse(localStorage.getItem("desenc-v1-ui"));if(s){
   if(s.pos)ui.pos={...ui.pos,...s.pos};else if(typeof s.w==="number")ui.pos.des={w:s.w,d:s.d||0};
   ui.prog=PROGS[s.prog]?s.prog:"des";ui.view=s.view||"train";ui.ex=s.ex||null}}catch(_){}
@@ -633,7 +667,7 @@ const loadLocal=()=>{try{REG=JSON.parse(localStorage.getItem(LKEY))||{}}catch(_)
 const saveLocal=()=>{try{localStorage.setItem(LKEY,JSON.stringify(REG))}catch(_){}};
 const queues={},timers={};
 const isEmpty=b=>!(b.sets||[]).some(s=>s&&(s.ok||s.r))&&!b.peso&&!b.variante;
-function persist(k){clearTimeout(timers[k]);if(k.startsWith("dia-"))diaChanged();
+function persist(k){clearTimeout(timers[k]);if(k.startsWith("dia-")||k.startsWith("fza-"))diaChanged();
   if(mode!=="db"){saveLocal();return}
   const run=async()=>{const b=REG[k];try{if(!b||isEmpty(b))await db.doc("registros/"+k).delete();else await db.doc("registros/"+k).set({...b,t:Date.now()})}
     catch(err){note("No se pudo guardar ("+(err&&err.code||"error")+"). Revisá la conexión.")}};
@@ -653,7 +687,7 @@ const regText=(L,x)=>{const rs=(L.sets||[]).map(s=>s&&s.r).filter(Boolean);const
   return [rs.length?rs.join(" · ")+(m==="seg"?" s":""):"",L.peso&&(/^\d+([.,]\d+)?$/.test(L.peso)?L.peso+" kg":L.peso),L.variante].filter(Boolean).join(" · ")};
 function prevReg(x,w){const t=norm(x.n);let best=null;
   PROGRAM.forEach(W=>{if(W.w>=w)return;W.days.forEach((D,d)=>D.ex.forEach((y,i)=>{if(norm(y.n)!==t)return;const L=REG[key(W.w,d,i)];if(L&&regText(L,y))best={w:W.w,L,y}}))});return best}
-function prevCycle(x,w){if(ui.prog==="dia")return null;const t=norm(x.n);const W=PROGRAM[wIndex(w)];if(!W)return null;
+function prevCycle(x,w){if(ui.prog==="dia"||ui.prog==="fza")return null;const t=norm(x.n);const W=PROGRAM[wIndex(w)];if(!W)return null;
   for(let c=ui.cycle-1;c>=1;c--){for(let d=0;d<W.days.length;d++){const i=W.days[d].ex.findIndex(y=>norm(y.n)===t);if(i<0)continue;const L=REG[key(w,d,i,c)];if(L&&regText(L,W.days[d].ex[i]))return{c,w,L,y:W.days[d].ex[i]}}}return null}
 const chipText=L=>[L.peso&&(/^\d+([.,]\d+)?$/.test(L.peso)?L.peso+" kg":L.peso),L.variante].filter(Boolean).join(" · ");
 
@@ -664,10 +698,10 @@ function render(){
   document.getElementById("vProg").setAttribute("aria-selected",ui.view==="prog");
   document.getElementById("train").hidden=ui.view!=="train";document.querySelector(".restbar").hidden=ui.view!=="train";document.getElementById("prog").hidden=ui.view!=="prog";
   document.getElementById("pTitle").textContent=PROGS[ui.prog].t;document.getElementById("pSub").textContent=PROGS[ui.prog].sub;
-  document.getElementById("pDes").setAttribute("aria-pressed",ui.prog==="des");document.getElementById("pKb").setAttribute("aria-pressed",ui.prog==="kb");document.getElementById("pDia").setAttribute("aria-pressed",ui.prog==="dia");
-  const isDia=ui.prog==="dia";["cycBar","weeks","tabs","resetBox","cycleBox"].forEach(id=>document.getElementById(id).hidden=isDia);
-  document.getElementById("weekBar").parentElement.hidden=isDia;document.getElementById("diaTop").hidden=!isDia;document.getElementById("remBox").hidden=!isDia;
-  if(isDia){renderDia();if(ui.view==="prog")renderProg();return}
+  document.getElementById("pDes").setAttribute("aria-pressed",ui.prog==="des");document.getElementById("pKb").setAttribute("aria-pressed",ui.prog==="kb");document.getElementById("pDia").setAttribute("aria-pressed",ui.prog==="dia");document.getElementById("pFza").setAttribute("aria-pressed",ui.prog==="fza");
+  const isDia=ui.prog==="dia"||ui.prog==="fza";["cycBar","weeks","tabs","resetBox","cycleBox"].forEach(id=>document.getElementById(id).hidden=isDia);
+  document.getElementById("weekBar").parentElement.hidden=isDia;document.getElementById("diaTop").hidden=!isDia;document.getElementById("remBox").hidden=ui.prog!=="dia";
+  if(isDia){(ui.prog==="fza"?renderFza:renderDia)();if(ui.view==="prog")renderProg();return}
   renderCycle();
   if(ui.wi>PROGRAM.length)ui.wi=0;
   const weeks=document.getElementById("weeks");weeks.innerHTML="";
@@ -698,7 +732,7 @@ function card(w,d,i,x,kk){
   const unit=x.u||"Serie";const PL={Serie:"series",Superset:"supersets",Ronda:"rondas",R:"rondas"};
   head.appendChild(el("div","meta",(x.s>1&&unit!=="R"&&!/ronda/.test(x.d)?`${x.s} ${PL[unit]||""} · `:"")+x.d));
   if(x.it){const ul=el("ul","items");x.it.forEach(t=>{const li=el("li");if(typeof t==="string")li.textContent=t;else if(t.k&&LIB[t.k]){const b=el("button","lk",t.t);b.type="button";b.onclick=()=>openSheet(t.k);li.appendChild(b)}else li.textContent=t.t;ul.appendChild(li)});if(x.nc){const dt=el("details");dt.appendChild(el("summary","note","Ver ejercicios"));dt.appendChild(ul);head.appendChild(dt)}else head.appendChild(ul)}
-  const pv=ui.prog==="dia"?prevDia(x,i,k):prevReg(x,w);if(pv){const p=el("div","prev");p.append("Anterior ("+(pv.lbl||"S"+pv.w)+"): ");p.appendChild(el("b",null,regText(pv.L,pv.y)));head.appendChild(p)}
+  const pv=ui.prog==="dia"?prevDia(x,i,k):ui.prog==="fza"?prevFza(x,i,k):prevReg(x,w);if(pv){const p=el("div","prev");p.append("Anterior ("+(pv.lbl||"S"+pv.w)+"): ");p.appendChild(el("b",null,regText(pv.L,pv.y)));head.appendChild(p)}
   const pc=prevCycle(x,w);if(pc){const p=el("div","prev");p.appendChild(el("span","pc","Ciclo "+pc.c+", S"+pc.w+": "));p.appendChild(el("b",null,regText(pc.L,pc.y)));head.appendChild(p)}
   c.appendChild(head);
   const sets=el("div","sets");let all=true;
@@ -737,13 +771,22 @@ function renderDia(){if(!ui.diaDate)ui.diaDate=today();const ds=ui.diaDate,T=day
   if(dayState(ds)===2)list.appendChild(el("div","daydone",dayNum(ds)===T?"Rutina de hoy completa. Racha: "+st.cur+(st.cur===1?" día":" días")+".":"Día completo."));
   else if(dayNum(ds)===T&&st.cur>0)list.appendChild(el("div","info","Llevás "+st.cur+(st.cur===1?" día":" días")+" seguidos. Completá los 4 ejercicios de hoy para sumar uno más."));
   else if(dayNum(ds)===T)list.appendChild(el("div","info","Sentadillas, flexiones, dominadas y swings, en circuito y con el descanso que necesites. El día cuenta cuando completás los 4."));
+  if(fzaState(ds)===2)list.appendChild(el("div","info","Este día cuenta como completo porque hiciste la rutina de Fuerza."));
   diaPlan(ds).forEach((x,i)=>list.appendChild(card(null,null,i,x,dkey(ds,i))));
   const rt=document.getElementById("remTxt"),rr=document.getElementById("remRow");rr.innerHTML="";
   if(!REM.supported){rt.textContent="El aviso de las 21:00 funciona en la app del celular."}
   else{rt.textContent=REM.denied?"Android no dio permiso para mostrar notificaciones. Activalo en Ajustes > Aplicaciones > Desencadenado > Notificaciones y volvé a tocar el botón.":REM.on?"Activado: si a las 21:00 no registraste la rutina del día, te llega un aviso.":"Desactivado. Activalo para recibir un aviso a las 21:00 los días que no hayas registrado la rutina.";
     const b=el("button","btn"+(REM.on?"":" primary"),REM.on?"Desactivar aviso":"Activar aviso de las 21:00");b.type="button";b.id="remBtn";b.onclick=async()=>{await REM.toggle();render()};rr.appendChild(b)}}
-document.getElementById("dPrev").onclick=()=>{ui.diaDate=dsOf(dayNum(ui.diaDate||today())-1);render()};
-document.getElementById("dNext").onclick=()=>{const n=dayNum(ui.diaDate||today())+1;if(n<=dayNum(today())){ui.diaDate=dsOf(n);render()}};
+function renderFza(){if(!ui.fzaDate)ui.fzaDate=today();const ds=ui.fzaDate,T=dayNum(today());
+  const wk=fzaWeek();document.getElementById("weekLbl").textContent="Esta semana";document.getElementById("weekPct").textContent=wk+" de 2";
+  document.getElementById("dLbl").textContent=dLabel(ds);document.getElementById("dNext").disabled=dayNum(ds)>=T;
+  const list=document.getElementById("list");list.innerHTML="";
+  if(fzaState(ds)===2)list.appendChild(el("div","daydone","Rutina de fuerza completa. La Diaria de este día también cuenta como hecha."));
+  else list.appendChild(el("div","info","Calentá 5 minutos. En las superseries alterná los dos ejercicios con 60–90 s de descanso. Al completar toda la rutina, la Diaria del día queda marcada."));
+  let b=null;FZA_PLAN.forEach((x,i)=>{if(x.b!==b){b=x.b;list.appendChild(el("div","divider",b))}list.appendChild(card(null,null,i,x,fkey(ds,i)))})}
+const dateKey=()=>ui.prog==="fza"?"fzaDate":"diaDate";
+document.getElementById("dPrev").onclick=()=>{const k=dateKey();ui[k]=dsOf(dayNum(ui[k]||today())-1);render()};
+document.getElementById("dNext").onclick=()=>{const k=dateKey();const n=dayNum(ui[k]||today())+1;if(n<=dayNum(today())){ui[k]=dsOf(n);render()}};
 document.getElementById("cOk").onclick=()=>{document.getElementById("celeb").hidden=true};
 function renderProgDia(){const st=diaStats();document.getElementById("stCur").textContent=st.cur;document.getElementById("stBest").textContent=st.best;document.getElementById("stTot").textContent=st.tot;
   const h=document.getElementById("heat");h.innerHTML="";const T=dayNum(today());const dow=(new Date(T*864e5).getUTCDay()+6)%7;const start=T-dow-15*7;
@@ -782,7 +825,17 @@ function rows(p=ui.prog){ // una fila por ejercicio-semana con datos
     const ss=(L.sets||[]).slice(0,x.s);const reps=ss.map(s=>s&&s.r||"");const nums=reps.map(sumOf);
     out.push({p,c,k:key(W.w,d,i,c,p),w:W.w,d:d+1,x,name:x.n,id:norm(x.n),metric:metric(x),extra:!!x.x,fecha:L.fecha||"",done:ss.filter(s=>s&&s.ok).length,total:x.s,
       reps,sum:nums.reduce((a,b)=>a+b,0),max:Math.max(0,...nums),peso:L.peso||"",variante:L.variante||""})}))));return out}
-function renderProg(){const isDia=ui.prog==="dia";document.getElementById("diaProg").hidden=!isDia;
+function renderProgFza(){const ds=fzaDates();const done=ds.filter(d=>fzaState(d)===2);const T=dayNum(today());
+  document.getElementById("fzW").textContent=fzaWeek();document.getElementById("fz4").textContent=done.filter(d=>dayNum(d)>T-28).length;document.getElementById("fzT").textContent=done.length;
+  const sel=document.getElementById("fzSel");if(!sel.options.length)FZA_PLAN.forEach((x,i)=>{const o=el("option",null,x.n);o.value=i;sel.appendChild(o)});
+  const i=+(sel.value||0),x=FZA_PLAN[i];const tb=document.getElementById("fzTable");tb.innerHTML="";const h=el("tr");["Fecha","Series","Peso / variante"].forEach(s=>h.appendChild(el("th",null,s)));tb.appendChild(h);
+  const R2=ds.slice().reverse().map(d=>({d,L:REG[fkey(d,i)]})).filter(r=>r.L&&!isEmpty(r.L)).slice(0,20);
+  if(!R2.length){const tr=el("tr");const td=el("td","empty","Todavía no hay registros de este ejercicio.");td.colSpan=3;tr.appendChild(td);tb.appendChild(tr);return}
+  R2.forEach(r=>{const tr=el("tr");const rs=(r.L.sets||[]).slice(0,x.s);const reps=rs.map(z=>z&&z.r).filter(Boolean);const ok=rs.filter(z=>z&&z.ok).length;
+    tr.appendChild(el("td",null,dLabel(r.d)));tr.appendChild(el("td",null,reps.length?reps.join(" · "):ok+"/"+x.s+" ✓"));tr.appendChild(el("td",null,chipText(r.L)));tb.appendChild(tr)})}
+document.getElementById("fzSel").onchange=()=>renderProgFza();
+function renderProg(){const isDia=ui.prog==="dia",isFza=ui.prog==="fza";document.getElementById("diaProg").hidden=!isDia;document.getElementById("fzaProg").hidden=!isFza;
+  if(isFza){document.getElementById("wkbars").closest(".panel").hidden=true;document.getElementById("exSel").closest(".panel").hidden=true;renderProgFza();return}
   document.getElementById("wkbars").closest(".panel").hidden=isDia;document.getElementById("exSel").closest(".panel").hidden=isDia;
   if(isDia){renderProgDia();return}
   document.getElementById("avTitle").textContent="Avance · "+PROGS[ui.prog].t+" · ciclo "+ui.cycle;
@@ -835,6 +888,9 @@ document.getElementById("xlsBtn").onclick=async()=>{const msg=document.getElemen
     const diaRows=[];Object.keys(REG).sort().forEach(k=>{const m=/^dia-(\d{4}-\d\d-\d\d)-e(\d)$/.exec(k);if(!m)return;const x=diaPlan(m[1])[+m[2]];const L=REG[k];
       (L.sets||[]).slice(0,x.s).forEach((S,s)=>{if(!S||(!S.ok&&!S.r))return;const nv=numsOf(S.r);diaRows.push({Fecha:m[1],Ejercicio:x.n,Serie:s+1,Hecha:S.ok?"sí":"",Valor:nv.length===1?nv[0]:(S.r||""),Unidad:S.r?x.m:"","Peso (kg)":/^\d+([.,]\d+)?$/.test(L.peso||"")?parseFloat(L.peso.replace(",",".")):(L.peso||""),Variante:L.variante||""})})});
     add(diaRows,"Diario",[11,34,6,7,8,7,10,24],["Fecha","Ejercicio","Serie","Hecha","Valor","Unidad","Peso (kg)","Variante"]);
+    const fzaRows=[];Object.keys(REG).sort().forEach(k=>{const m=/^fza-(\d{4}-\d\d-\d\d)-e(\d+)$/.exec(k);if(!m)return;const x=FZA_PLAN[+m[2]];if(!x)return;const L=REG[k];
+      (L.sets||[]).slice(0,x.s).forEach((S,s)=>{if(!S||(!S.ok&&!S.r))return;const nv=numsOf(S.r);fzaRows.push({Fecha:m[1],Ejercicio:x.n,Serie:s+1,Hecha:S.ok?"sí":"",Valor:nv.length===1?nv[0]:(S.r||""),Unidad:S.r?x.m:"","Peso (kg)":/^\d+([.,]\d+)?$/.test(L.peso||"")?parseFloat(L.peso.replace(",",".")):(L.peso||""),Variante:L.variante||""})})});
+    add(fzaRows,"Fuerza",[11,30,6,7,8,7,10,24],["Fecha","Ejercicio","Serie","Hecha","Valor","Unidad","Peso (kg)","Variante"]);
     const wsA=add(avance,"Avance semanal",[18,6,8,13,11,11],["Programa","Ciclo","Semana","Series hechas","Series plan","% completo"]);
     for(let r=2;r<=avance.length+1;r++){const c=wsA["F"+r];if(c)c.z="0%"}
     const buf=X.write(wb,{type:"array",bookType:"xlsx"});
