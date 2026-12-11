@@ -38,7 +38,7 @@ h1 em{font-style:normal;color:var(--accent);font-size:1.1rem;vertical-align:top;
 .big{font-family:var(--display);font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap;text-align:right}
 .big small{display:block;font-family:var(--body);font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
-.progsw{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.progsw{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.progsw button{grid-column:span 2}.progsw #pDes,.progsw #pKb{grid-column:span 3}
 .dnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .dnav b{font:700 1.25rem var(--display);text-transform:uppercase;letter-spacing:.04em;text-align:center;flex:1}
 .dnav button{min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:700 1.2rem var(--display);cursor:pointer}
@@ -177,6 +177,7 @@ td.num,th.num{text-align:right}
   <div class="progsw" id="progSw">
     <button type="button" id="pDes" data-prog="des">Desencadenado</button>
     <button type="button" id="pKb" data-prog="kb">Kettlebell</button>
+    <button type="button" id="pAbf" data-prog="abf">ABF</button>
     <button type="button" id="pDia" data-prog="dia">Diario</button>
     <button type="button" id="pFza" data-prog="fza">Fuerza</button>
   </div>
@@ -372,6 +373,9 @@ let PROGRAM=[
 // ================= EFECTO KETTLEBELL =================
 // Biblioteca de ejercicios: n nombre, en búsqueda de video, q qué trabaja, c cómo se hace, e errores, f más fácil
 const LIB={
+ abc:{n:"Armor Building Complex (ABC)",en:"dan john armor building complex double kettlebell",q:"Cuerpo completo con dos pesas: espalda, hombros, piernas y core. 1 ronda = 2 cleans + 1 press + 3 sentadillas frontales.",
+  c:["Dos pesas en el piso entre los pies. Bisagra de cadera y 2 cleans dobles a rack.","Desde rack, 1 press doble: abdomen y glúteos apretados, brazos bloqueados arriba.","Bajá a rack y hacé 3 sentadillas frontales con las pesas en rack, codos cerca del cuerpo.","Llevá las pesas al piso o a la posición de colgado y descansá hasta el minuto siguiente."],
+  e:["Arquear la espalda baja en el press.","Dejar caer los codos en las sentadillas.","Apurar el ritmo y perder técnica en las últimas rondas."],f:"Con pesas distintas (16 + 20), cambiá de lado cada ronda. Si no alcanza el minuto, descansá más."},
  swing:{n:"Swing (dos manos)",en:"kettlebell two hand swing hardstyle",q:"Glúteos, isquios, core y cardio. Es la base de casi todo el programa.",
   c:["Pies un poco más anchos que los hombros, pesa en el piso unos 30 cm delante.","Bisagra de cadera: cola atrás, espalda recta, rodillas apenas flexionadas.","Llevá la pesa hacia atrás entre las piernas, como un pase de rugby.","Extendé la cadera de golpe apretando glúteos y abdomen: la pesa sube sola hasta la altura del pecho.","Los brazos son cuerdas: no levantan, solo guían."],
   e:["Hacer sentadilla en vez de bisagra (bajar con las rodillas).","Subir la pesa con los hombros.","Arquear la espalda arriba: terminá parado y recto, como una plancha de pie."],f:"Practicá la bisagra sin pesa o con un peso muerto antes de hacer el swing."},
@@ -650,13 +654,37 @@ function diaChanged(){clearTimeout(diaCheckT);diaCheckT=setTimeout(()=>{const st
   if(window.onDiaChanged)window.onDiaChanged()},400)}
 function celebrate(num,msg){const c=document.getElementById("celeb");document.getElementById("cNum").textContent=num+(num===1?" día":" días");document.getElementById("cTxt").textContent=msg;c.hidden=false;
   try{beep(990,.18);setTimeout(()=>beep(1320,.18),180);setTimeout(()=>beep(1760,.4),360)}catch(_){}try{navigator.vibrate&&navigator.vibrate([100,60,100,60,300])}catch(_){}document.getElementById("cOk").focus()}
+// ---------- ABF · Armor Building Formula (Dan John) ----------
+// 8 semanas, 3 días. Semanas impares: press · ABC · press. Semanas pares: ABC · press · ABC.
+const ABC_IT=[L("2 cleans dobles","clean"),L("1 press doble","press"),L("3 sentadillas frontales (pesas en rack)","squatrack")];
+const ABF_WARM=e("Entrada en calor",1,"5 min: halos, goblet squats livianos y unos swings · no cuenta para el %",{nc:1,u:"Hecho",m:null,tm:[CNT(300,"5:00")]});
+const ABF_WALK=e("Caminata",1,"20–30 min tranquilo después de entrenar · lo recomienda Dan John · no cuenta para el %",{nc:1,u:"Hecho",m:null});
+const ABC=(r,nt)=>({name:"ABC",note:nt,ex:[ABF_WARM,e("Armor Building Complex",r/5,`${r} rondas · 1 ronda por minuto (EMOM) · tocá cada bloque de 5 rondas al terminarlo`,{k:"abc",u:"Bloque",m:null,it:ABC_IT,
+  tm:[{l:"5 rondas · 1 por minuto",w:60,n:5,wname:"Ronda ABC"},{l:r+" rondas seguidas",w:60,n:r,wname:"Ronda ABC",nomark:1}]}),ABF_WALK]});
+const LAD={a:"2 · 3 · 5",b:"2 · 3 · 5 · 10"};
+const N10="En las de 10: si no salen con 16 + 20, hacelas a una mano con la de 16 (primero la izquierda).";
+const PRS=(n,t,nt)=>({name:"Press",note:nt||(t==="b"?N10:""),ex:[ABF_WARM,e("Press militar doble",n,LAD[t]+" reps por escalera · descansá lo necesario entre escalones · empezá cada escalera con la otra mano adelante",{k:"press",u:"Escalera",m:null}),ABF_WALK]});
+const ABF=[
+ {w:1,note:"Semana de aprendizaje: dominá los movimientos y elegí las pesas. Con las tuyas: 16 + 20 kg, una en cada mano, y cambiá de lado en cada ronda o escalera. Si el hombro izquierdo molesta, dejá la de 16 siempre en la izquierda. Anotá en 'peso' lo que usaste.",
+  days:[PRS(3,"a"),ABC(10,"Primer ABC: más importante la técnica que el ritmo. Si un minuto no alcanza, descansá más y seguí."),PRS(3,"a")]},
+ {w:2,note:"Seguís ajustando cargas. Esquema invertido: ABC · press · ABC.",days:[ABC(15),PRS(4,"a"),ABC(15)]},
+ {w:3,note:"Empieza a subir el volumen. Aparecen las escaleras con 10.",days:[PRS(5,"a"),ABC(20),PRS(2,"b")]},
+ {w:4,note:"ABC a 20 y 25 rondas. Mantené los descansos cortos.",days:[ABC(20),PRS(5,"a"),ABC(25)]},
+ {w:5,note:"Semana de press fuerte: 3 escaleras completas hasta 10.",days:[PRS(3,"b"),ABC(25),PRS(5,"a")]},
+ {w:6,note:"Primer intento de 30 rondas de ABC el día 3.",days:[ABC(25),PRS(3,"b"),ABC(30,"Primer intento de 30 rondas. Si no sale en 30 min, terminá igual las 30 con el descanso que necesites.")]},
+ {w:7,note:"Objetivo: 30 rondas de ABC, idealmente en unos 30 minutos. El último press baja un poco el volumen.",days:[PRS(3,"b"),ABC(30),PRS(2,"b")]},
+ {w:8,note:"Semana final. El día 1 es más liviano; el día 3 es la prueba: 30 rondas de ABC, lo más cerca posible de 30 minutos. Anotá el tiempo en 'variante'.",
+  days:[ABC(15,"Día liviano: bajá el volumen para llegar fresco a la prueba."),PRS(3,"a"),ABC(30,"Prueba final: 30 rondas lo más cerca de 30 min. Anotá el tiempo total en 'variante'.")]}];
+const ABF_REST="Semana 9: descanso activo. Caminatas largas y movilidad, nada pesado. Después podés arrancar otro ciclo de ABF o volver a otro programa.";
 const KB_REST="Semana 11: descarga. Descanso activo: practicá los ejercicios que más te costaron, sin series ni tiempos fijos y sin terminar cansado. Después podés arrancar otro ciclo.";
 
 const REST_NOTE="Semana 11: descanso activo. Caminatas largas, sesiones de flexibilidad, nada de alta intensidad.";
 const PROGS={des:{t:"Desencadenado",sub:"Tocá la serie o anotá las reps · peso y variante por ejercicio",weeks:PROGRAM,rest:REST_NOTE,restLbl:"descanso",kp:"",ck:"desenc-v1-ciclo",dw:6},
   fza:{t:"Fuerza",sub:"2 veces por semana · pesas rusas y peso corporal",weeks:[],rest:"",restLbl:"",kp:"fza-x-",ck:"desenc-fza-ciclo",dw:1},
   dia:{t:"Diario",sub:"Rutina base de todos los días · 5 a 10 minutos",weeks:[],rest:"",restLbl:"",kp:"dia-x-",ck:"desenc-dia-ciclo",dw:1},
-  kb:{t:"Kettlebell",sub:"Efecto Kettlebell · tocá el nombre del ejercicio para ver la técnica",weeks:KB,rest:KB_REST,restLbl:"descarga",kp:"kb-",ck:"desenc-kb-ciclo",dw:1}};
+  kb:{t:"Kettlebell",sub:"Efecto Kettlebell · tocá el nombre del ejercicio para ver la técnica",weeks:KB,rest:KB_REST,restLbl:"descarga",kp:"kb-",ck:"desenc-kb-ciclo",dw:1},
+  abf:{t:"ABF",sub:"Armor Building Formula · Dan John · 8 semanas, 3 días",weeks:ABF,rest:ABF_REST,restLbl:"descanso",kp:"abf-",ck:"desenc-abf-ciclo",dw:1,rw:9}};
+const RW=(p=ui.prog)=>PROGS[p].rw||11;
 const key=(w,d,i,c=ui.cycle,p=ui.prog)=>`${PROGS[p].kp}c${c}-s${w}-d${d}-e${i}`;
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z ]/g,"").replace(/\s+/g," ").trim();
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -667,13 +695,13 @@ const sumOf=s=>numsOf(s).reduce((a,b)=>a+b,0);
 
 let REG={}; // key -> {sets:[{ok,r}], peso, variante, fecha}
 const wIndex=(w,P=PROGRAM)=>{const i=P.findIndex(W=>W.w===w);return i<0?P.length:i};
-const CYCS={des:1,kb:1};for(const p in PROGS){try{CYCS[p]=+localStorage.getItem(PROGS[p].ck)||1}catch(_){}}
-let ui={diaDate:null,prog:"des",view:"train",wi:wIndex(6),d:0,open:{},ex:null,cycle:CYCS.des,pos:{des:{w:6,d:0},kb:{w:1,d:0},dia:{w:1,d:0},fza:{w:1,d:0}}};
+const CYCS={des:1,kb:1,abf:1};for(const p in PROGS){try{CYCS[p]=+localStorage.getItem(PROGS[p].ck)||1}catch(_){}}
+let ui={diaDate:null,prog:"des",view:"train",wi:wIndex(6),d:0,open:{},ex:null,cycle:CYCS.des,pos:{des:{w:6,d:0},kb:{w:1,d:0},abf:{w:1,d:0},dia:{w:1,d:0},fza:{w:1,d:0}}};
 try{const s=JSON.parse(localStorage.getItem("desenc-v1-ui"));if(s){
   if(s.pos)ui.pos={...ui.pos,...s.pos};else if(typeof s.w==="number")ui.pos.des={w:s.w,d:s.d||0};
   ui.prog=PROGS[s.prog]?s.prog:"des";ui.view=s.view||"train";ui.ex=s.ex||null}}catch(_){}
 PROGRAM=PROGS[ui.prog].weeks;ui.wi=wIndex(ui.pos[ui.prog].w);ui.d=ui.pos[ui.prog].d||0;ui.cycle=CYCS[ui.prog];
-const saveUI=()=>{ui.pos[ui.prog]={w:ui.wi<PROGRAM.length?PROGRAM[ui.wi].w:11,d:ui.d};try{localStorage.setItem("desenc-v1-ui",JSON.stringify({prog:ui.prog,pos:ui.pos,view:ui.view,ex:ui.ex}))}catch(_){}};
+const saveUI=()=>{ui.pos[ui.prog]={w:ui.wi<PROGRAM.length?PROGRAM[ui.wi].w:RW(),d:ui.d};try{localStorage.setItem("desenc-v1-ui",JSON.stringify({prog:ui.prog,pos:ui.pos,view:ui.view,ex:ui.ex}))}catch(_){}};
 function switchProg(p){if(p===ui.prog)return;saveUI();ui.prog=p;PROGRAM=PROGS[p].weeks;ui.wi=wIndex(ui.pos[p].w);ui.d=ui.pos[p].d||0;ui.cycle=CYCS[p];ui.open={};saveUI();render();window.scrollTo(0,0)}
 
 // ---------- almacenamiento ----------
@@ -689,7 +717,7 @@ function persist(k){clearTimeout(timers[k]);if(k.startsWith("dia-")||k.startsWit
   queues[k]=(queues[k]||Promise.resolve()).then(run)}
 const persistLater=k=>{clearTimeout(timers[k]);timers[k]=setTimeout(()=>persist(k),700)};
 const cyclesPresent=(p=ui.prog)=>{const s=new Set([CYCS[p]]);const re=new RegExp("^"+PROGS[p].kp+"c(\\d+)-s");Object.keys(REG).forEach(k=>{const m=re.exec(k);if(m)s.add(+m[1])});return[...s].sort((a,b)=>a-b)};
-function setCycle(n,p=ui.prog){CYCS[p]=n;try{localStorage.setItem(PROGS[p].ck,String(n))}catch(_){}if(mode==="db")db.doc("meta/estado").set({ciclo:CYCS.des,cicloKb:CYCS.kb}).catch(()=>{})}
+function setCycle(n,p=ui.prog){CYCS[p]=n;try{localStorage.setItem(PROGS[p].ck,String(n))}catch(_){}if(mode==="db")db.doc("meta/estado").set({ciclo:CYCS.des,cicloKb:CYCS.kb,cicloAbf:CYCS.abf}).catch(()=>{})}
 const note=t=>{document.getElementById("syncNote").textContent=t};
 function setVal(k,x,s,patch){const cur=REG[k]||{};const sets=[];for(let j=0;j<x.s;j++)sets[j]={ok:!!(cur.sets&&cur.sets[j]&&cur.sets[j].ok),r:(cur.sets&&cur.sets[j]&&cur.sets[j].r)||""};
   Object.assign(sets[s],patch);const next={...cur,sets};if(!next.fecha&&sets.some(z=>z.ok||z.r))next.fecha=today();REG[k]=next}
@@ -713,7 +741,7 @@ function render(){
   document.getElementById("vProg").setAttribute("aria-selected",ui.view==="prog");
   document.getElementById("train").hidden=ui.view!=="train";document.querySelector(".restbar").hidden=ui.view!=="train";document.getElementById("prog").hidden=ui.view!=="prog";
   document.getElementById("pTitle").textContent=PROGS[ui.prog].t;document.getElementById("pSub").textContent=PROGS[ui.prog].sub;
-  document.getElementById("pDes").setAttribute("aria-pressed",ui.prog==="des");document.getElementById("pKb").setAttribute("aria-pressed",ui.prog==="kb");document.getElementById("pDia").setAttribute("aria-pressed",ui.prog==="dia");document.getElementById("pFza").setAttribute("aria-pressed",ui.prog==="fza");
+  document.getElementById("pDes").setAttribute("aria-pressed",ui.prog==="des");document.getElementById("pKb").setAttribute("aria-pressed",ui.prog==="kb");document.getElementById("pAbf").setAttribute("aria-pressed",ui.prog==="abf");document.getElementById("pDia").setAttribute("aria-pressed",ui.prog==="dia");document.getElementById("pFza").setAttribute("aria-pressed",ui.prog==="fza");
   const isDia=ui.prog==="dia"||ui.prog==="fza";["cycBar","weeks","tabs","resetBox","cycleBox"].forEach(id=>document.getElementById(id).hidden=isDia);
   document.getElementById("weekBar").parentElement.hidden=isDia;document.getElementById("diaTop").hidden=!isDia;document.getElementById("remBox").hidden=ui.prog!=="dia";
   if(isDia){(ui.prog==="fza"?renderFza:renderDia)();if(ui.view==="prog")renderProg();return}
@@ -723,11 +751,11 @@ function render(){
   PROGRAM.forEach((W,wi)=>{const[n,t]=weekCount(wi);const b=el("button","wk"+(n===t?" complete":""));b.type="button";b.id="wk"+W.w;
     b.setAttribute("role","tab");b.setAttribute("aria-selected",wi===ui.wi);b.innerHTML=`<b>S${W.w}</b><span>${n===t?"✓":Math.round(n/t*100)+"%"}</span>`;
     b.onclick=()=>{ui.wi=wi;ui.d=0;saveUI();render()};weeks.appendChild(b)});
-  const rb=el("button","wk");rb.type="button";rb.id="wk11";rb.setAttribute("aria-selected",ui.wi===PROGRAM.length);rb.innerHTML="<b>S11</b><span>"+PROGS[ui.prog].restLbl+"</span>";
+  const rb=el("button","wk");rb.type="button";rb.id="wk"+RW();rb.setAttribute("aria-selected",ui.wi===PROGRAM.length);rb.innerHTML="<b>S"+RW()+"</b><span>"+PROGS[ui.prog].restLbl+"</span>";
   rb.onclick=()=>{ui.wi=PROGRAM.length;saveUI();render()};weeks.appendChild(rb);
   const selW=weeks.querySelector('[aria-selected="true"]');if(selW)weeks.scrollLeft=selW.offsetLeft-weeks.offsetLeft-weeks.clientWidth/2+selW.offsetWidth/2;
   const tabs=document.getElementById("tabs"),list=document.getElementById("list");tabs.innerHTML="";list.innerHTML="";
-  if(ui.wi===PROGRAM.length){tabs.hidden=true;document.getElementById("weekLbl").textContent="Semana 11";document.getElementById("weekPct").textContent="—";
+  if(ui.wi===PROGRAM.length){tabs.hidden=true;document.getElementById("weekLbl").textContent="Semana "+RW();document.getElementById("weekPct").textContent="—";
     document.getElementById("weekBar").style.width="100%";list.appendChild(el("div","info",PROGS[ui.prog].rest));renderReset();if(ui.view==="prog")renderProg();return}
   tabs.hidden=false;const W=PROGRAM[ui.wi];const[wn,wt]=weekCount(ui.wi);const pct=Math.round(wn/wt*100);
   document.getElementById("weekLbl").textContent="Semana "+W.w;document.getElementById("weekPct").textContent=pct+"%";document.getElementById("weekBar").style.width=pct+"%";
@@ -744,7 +772,7 @@ function card(w,d,i,x,kk){
   const k=kk||key(w,d,i),L=REG[k]||{};const ss=L.sets||[];const m=metric(x);
   const c=el("article","ex");const head=el("div");const h3=el("h3");
   if(x.k&&LIB[x.k]){const nb=el("button","exname",x.n);nb.type="button";nb.onclick=()=>openSheet(x.k);h3.appendChild(nb)}else h3.textContent=x.n;head.appendChild(h3);
-  const unit=x.u||"Serie";const PL={Serie:"series",Superset:"supersets",Ronda:"rondas",R:"rondas"};
+  const unit=x.u||"Serie";const PL={Serie:"series",Superset:"supersets",Ronda:"rondas",R:"rondas",Bloque:"bloques",Escalera:"escaleras"};
   head.appendChild(el("div","meta",(x.s>1&&unit!=="R"&&!/ronda/.test(x.d)?`${x.s} ${PL[unit]||""} · `:"")+x.d));
   if(x.it){const ul=el("ul","items");x.it.forEach(t=>{const li=el("li");if(typeof t==="string")li.textContent=t;else if(t.k&&LIB[t.k]){const b=el("button","lk",t.t);b.type="button";b.onclick=()=>openSheet(t.k);li.appendChild(b)}else li.textContent=t.t;ul.appendChild(li)});if(x.nc){const dt=el("details");dt.appendChild(el("summary","note","Ver ejercicios"));dt.appendChild(ul);head.appendChild(dt)}else head.appendChild(ul)}
   const pv=ui.prog==="dia"?prevDia(x,i,k):ui.prog==="fza"?prevFza(x,i,k):prevReg(x,w);if(pv){const p=el("div","prev");p.append("Anterior ("+(pv.lbl||"S"+pv.w)+"): ");p.appendChild(el("b",null,regText(pv.L,pv.y)));head.appendChild(p)}
@@ -854,10 +882,10 @@ function renderProg(){const isDia=ui.prog==="dia",isFza=ui.prog==="fza";document
   document.getElementById("wkbars").closest(".panel").hidden=isDia;document.getElementById("exSel").closest(".panel").hidden=isDia;
   if(isDia){renderProgDia();return}
   document.getElementById("avTitle").textContent="Avance · "+PROGS[ui.prog].t+" · ciclo "+ui.cycle;
-  const bars=document.getElementById("wkbars");bars.innerHTML="";
+  const bars=document.getElementById("wkbars");bars.innerHTML="";bars.style.gridTemplateColumns="repeat("+(PROGRAM.length+1)+",1fr)";
   PROGRAM.forEach((W,wi)=>{const[n,t]=weekCount(wi);const p=Math.round(n/t*100);const c=el("div");const i=el("i",p===100?"full":"");i.style.height=Math.max(2,p*.62)+"px";
     c.title=`Semana ${W.w}: ${p}%`;c.appendChild(el("span",null,p+"%"));c.appendChild(i);c.appendChild(el("span",null,"S"+W.w));bars.appendChild(c)});
-  const c11=el("div");c11.appendChild(el("span",null,"—"));c11.appendChild(el("i"));c11.lastChild.style.opacity=".25";c11.appendChild(el("span",null,"S11"));bars.appendChild(c11);
+  const c11=el("div");c11.appendChild(el("span",null,"—"));c11.appendChild(el("i"));c11.lastChild.style.opacity=".25";c11.appendChild(el("span",null,"S"+RW()));bars.appendChild(c11);
   const R=rows();const sel=document.getElementById("exSel");const groups={};
   R.forEach(r=>{(groups[r.id]=groups[r.id]||{name:r.name,list:[]}).list.push(r)});
   const ids=Object.keys(groups).sort((a,b)=>groups[a].name.localeCompare(groups[b].name,"es"));
@@ -889,13 +917,13 @@ let XLSXp=null;
 const loadXLSX=()=>XLSXp||(XLSXp=new Promise((res,rej)=>{const s=document.createElement("script");s.src="xlsx.full.min.js";s.onload=()=>res(window.XLSX);s.onerror=()=>{XLSXp=null;rej(new Error("load"))};document.head.appendChild(s)}));
 let downloads=null;
 document.getElementById("xlsBtn").onclick=async()=>{const msg=document.getElementById("xlsMsg");msg.textContent="Armando la planilla…";
-  try{const X=await loadXLSX();const R=[...rows("des"),...rows("kb")];const PN=p=>p==="kb"?"Efecto Kettlebell":"Desencadenado";
+  try{const X=await loadXLSX();const R=[...rows("des"),...rows("kb"),...rows("abf")];const PN=p=>p==="kb"?"Efecto Kettlebell":p==="abf"?"ABF":"Desencadenado";
     const series=[];R.forEach(r=>{for(let s=0;s<r.total;s++){const S=((REG[r.k]||{}).sets||[])[s]||{};
       if(!S.ok&&!S.r)continue;series.push({Programa:PN(r.p),Ciclo:r.c,Semana:r.w,"Día":r.d,Ejercicio:r.name,Extra:r.extra?"sí":"",Serie:s+1,Hecha:S.ok?"sí":"",
         Valor:numsOf(S.r).length===1?numsOf(S.r)[0]:(S.r||""),Unidad:S.r?(r.metric||""):"","Peso (kg)":/^\d+([.,]\d+)?$/.test(r.peso)?parseFloat(r.peso.replace(",",".")):r.peso,Variante:r.variante,Fecha:r.fecha})}});
     const resumen=R.map(r=>({Programa:PN(r.p),Ciclo:r.c,Semana:r.w,"Día":r.d,Ejercicio:r.name,Extra:r.extra?"sí":"","Series hechas":r.done,"Series plan":r.total,
       Total:r.sum||"","Máximo":r.max||"",Unidad:r.metric||"","Peso (kg)":/^\d+([.,]\d+)?$/.test(r.peso)?parseFloat(r.peso.replace(",",".")):r.peso,Variante:r.variante,Fecha:r.fecha}));
-    const avance=["des","kb"].flatMap(p=>PROGS[p].weeks.map((W,wi)=>{const[n,t]=weekCount(wi,p,CYCS[p]);return{Programa:PN(p),Ciclo:CYCS[p],Semana:W.w,"Series hechas":n,"Series plan":t,"% completo":t?Math.round(n/t*1000)/1000:0}}));
+    const avance=["des","kb","abf"].flatMap(p=>PROGS[p].weeks.map((W,wi)=>{const[n,t]=weekCount(wi,p,CYCS[p]);return{Programa:PN(p),Ciclo:CYCS[p],Semana:W.w,"Series hechas":n,"Series plan":t,"% completo":t?Math.round(n/t*1000)/1000:0}}));
     const wb=X.utils.book_new();
     const add=(data,name,widths,hdr)=>{const ws=X.utils.json_to_sheet(data.length?data:[{}],hdr?{header:hdr}:undefined);ws["!cols"]=widths.map(w=>({wch:w}));X.utils.book_append_sheet(wb,ws,name);return ws};
     add(series,"Series",[18,6,8,6,34,6,6,7,8,7,10,24,11],["Programa","Ciclo","Semana","Día","Ejercicio","Extra","Serie","Hecha","Valor","Unidad","Peso (kg)","Variante","Fecha"]);
@@ -957,9 +985,9 @@ function fromOld(log){const out={};const P=PROGS.des.weeks;Object.keys(log||{}).
   const sets=[];for(let j=0;j<x.s;j++){const r=reps[j]||"";sets.push({ok:!!done[j]||!!r,r})}
   const f=L.t?new Date(L.t):null;const fecha=f?f.getFullYear()+"-"+String(f.getMonth()+1).padStart(2,"0")+"-"+String(f.getDate()).padStart(2,"0"):"";
   const nx={sets,peso:L.peso||"",variante,fecha};if(!isEmpty(nx))out["c1-"+k]=nx});return out}
-function exportText(){return JSON.stringify({app:"desencadenado",v:3,ciclo:CYCS.des,cicloKb:CYCS.kb,reg:REG})}
+function exportText(){return JSON.stringify({app:"desencadenado",v:3,ciclo:CYCS.des,cicloKb:CYCS.kb,cicloAbf:CYCS.abf,reg:REG})}
 function importText(txt){const o=JSON.parse(txt);if(!o||o.app!=="desencadenado")throw 0;
-  if(o.v===3&&o.reg&&typeof o.reg==="object"){REG=o.reg;if(o.ciclo)setCycle(o.ciclo,"des");if(o.cicloKb)setCycle(o.cicloKb,"kb")}
+  if(o.v===3&&o.reg&&typeof o.reg==="object"){REG=o.reg;if(o.ciclo)setCycle(o.ciclo,"des");if(o.cicloKb)setCycle(o.cicloKb,"kb");if(o.cicloAbf)setCycle(o.cicloAbf,"abf")}
   else if(o.log&&typeof o.log==="object"){REG={...REG,...fromOld(o.log)}}
   else throw 0;ui.cycle=CYCS[ui.prog];saveLocal();render()}
 $("backupBtn").onclick=()=>{const box=$("backupBox");box.hidden=!box.hidden;if(!box.hidden){$("backupTxt").value=exportText();$("backupMsg").textContent=""}};
