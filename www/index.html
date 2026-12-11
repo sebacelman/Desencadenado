@@ -375,7 +375,7 @@ let PROGRAM=[
 const LIB={
  abc:{n:"Armor Building Complex (ABC)",en:"dan john armor building complex double kettlebell",q:"Cuerpo completo con dos pesas: espalda, hombros, piernas y core. 1 ronda = 2 cleans + 1 press + 3 sentadillas frontales.",
   c:["Dos pesas en el piso entre los pies. Bisagra de cadera y 2 cleans dobles a rack.","Desde rack, 1 press doble: abdomen y glúteos apretados, brazos bloqueados arriba.","Bajá a rack y hacé 3 sentadillas frontales con las pesas en rack, codos cerca del cuerpo.","Llevá las pesas al piso o a la posición de colgado y descansá hasta el minuto siguiente."],
-  e:["Arquear la espalda baja en el press.","Dejar caer los codos en las sentadillas.","Apurar el ritmo y perder técnica en las últimas rondas."],f:"Con pesas distintas (16 + 20), cambiá de lado cada ronda. Si no alcanza el minuto, descansá más."},
+  e:["Arquear la espalda baja en el press.","Dejar caer los codos en las sentadillas.","Apurar el ritmo y perder técnica en las últimas rondas."],f:"Con pesas distintas (10 + 12), cambiá de lado cada ronda. Si no alcanza el minuto, descansá más."},
  swing:{n:"Swing (dos manos)",en:"kettlebell two hand swing hardstyle",q:"Glúteos, isquios, core y cardio. Es la base de casi todo el programa.",
   c:["Pies un poco más anchos que los hombros, pesa en el piso unos 30 cm delante.","Bisagra de cadera: cola atrás, espalda recta, rodillas apenas flexionadas.","Llevá la pesa hacia atrás entre las piernas, como un pase de rugby.","Extendé la cadera de golpe apretando glúteos y abdomen: la pesa sube sola hasta la altura del pecho.","Los brazos son cuerdas: no levantan, solo guían."],
   e:["Hacer sentadilla en vez de bisagra (bajar con las rodillas).","Subir la pesa con los hombros.","Arquear la espalda arriba: terminá parado y recto, como una plancha de pie."],f:"Practicá la bisagra sin pesa o con un peso muerto antes de hacer el swing."},
@@ -662,10 +662,10 @@ const ABF_WALK=e("Caminata",1,"20–30 min tranquilo después de entrenar · lo 
 const ABC=(r,nt)=>({name:"ABC",note:nt,ex:[ABF_WARM,e("Armor Building Complex",r/5,`${r} rondas · 1 ronda por minuto (EMOM) · tocá cada bloque de 5 rondas al terminarlo`,{k:"abc",u:"Bloque",m:null,it:ABC_IT,
   tm:[{l:"5 rondas · 1 por minuto",w:60,n:5,wname:"Ronda ABC"},{l:r+" rondas seguidas",w:60,n:r,wname:"Ronda ABC",nomark:1}]}),ABF_WALK]});
 const LAD={a:"2 · 3 · 5",b:"2 · 3 · 5 · 10"};
-const N10="En las de 10: si no salen con 16 + 20, hacelas a una mano con la de 16 (primero la izquierda).";
-const PRS=(n,t,nt)=>({name:"Press",note:nt||(t==="b"?N10:""),ex:[ABF_WARM,e("Press militar doble",n,LAD[t]+" reps por escalera · descansá lo necesario entre escalones · empezá cada escalera con la otra mano adelante",{k:"press",u:"Escalera",m:null}),ABF_WALK]});
+const N10="En las de 10 bajá a la de 10 kg, o a la de 8 si no salen con buena técnica.";
+const PRS=(n,t,nt)=>({name:"Press",note:nt||(t==="b"?N10:""),ex:[ABF_WARM,e("Press militar a una mano",n,LAD[t]+" reps por escalera con cada mano, primero la izquierda · 12 kg · descansá lo necesario entre escalones",{k:"press",u:"Escalera",m:null}),ABF_WALK]});
 const ABF=[
- {w:1,note:"Semana de aprendizaje: dominá los movimientos y elegí las pesas. Con las tuyas: 16 + 20 kg, una en cada mano, y cambiá de lado en cada ronda o escalera. Si el hombro izquierdo molesta, dejá la de 16 siempre en la izquierda. Anotá en 'peso' lo que usaste.",
+ {w:1,note:"Semana de aprendizaje: dominá los movimientos y elegí las pesas. ABC con 10 + 12 kg, una en cada mano, cambiando de lado en cada ronda. Press a una mano con la de 12 (en las de 10, la de 10 u 8). Si el hombro izquierdo molesta, usá la más liviana de ese lado. Anotá en 'peso' lo que usaste.",
   days:[PRS(3,"a"),ABC(10,"Primer ABC: más importante la técnica que el ritmo. Si un minuto no alcanza, descansá más y seguí."),PRS(3,"a")]},
  {w:2,note:"Seguís ajustando cargas. Esquema invertido: ABC · press · ABC.",days:[ABC(15),PRS(4,"a"),ABC(15)]},
  {w:3,note:"Empieza a subir el volumen. Aparecen las escaleras con 10.",days:[PRS(5,"a"),ABC(20),PRS(2,"b")]},
