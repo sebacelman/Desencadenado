@@ -622,10 +622,21 @@ const FZA_V2=[
  e("Press de hombro",3,"6–8 por lado · empezá por el izquierdo · pesa liviana · cortá si molesta el hombro",{ix:8,k:"press",m:"reps",b:"4 · Circuito"}),
  e("Russian twist",3,"12 (6 por lado) · 16 kg con pies apoyados, o liviana con pies en el aire",{ix:9,k:"russian",m:"reps",b:"4 · Circuito"}),
  e("Halo",3,"5 por sentido · pesa liviana, movimiento lento",{ix:10,k:"halo",m:"reps",b:"4 · Circuito"})];
+const FZA_V3=[
+ e("Sentadilla",4,"10 reps · 36 kg · alterná con las flexiones y las dominadas",{ix:1,k:"squat",m:"reps",b:"1 · Circuito A"}),
+ e("Flexiones",4,"10 reps",{ix:4,k:"flexion",m:"reps",b:"1 · Circuito A"}),
+ e("Dominadas",4,"4 reps · sin llegar al fallo",{ix:2,k:"dominada",m:"reps",b:"1 · Circuito A"}),
+ e("Swing",4,"15 reps · 24 kg",{ix:0,k:"swing",m:"reps",b:"2 · Circuito B"}),
+ e("Press de hombro",4,"10 reps · empezá por el izquierdo · cortá si molesta el hombro",{ix:8,k:"press",m:"reps",b:"2 · Circuito B"}),
+ e("Abdominales",4,"10 reps",{ix:12,m:"reps",b:"2 · Circuito B"}),
+ e("Estocada",4,"10 reps · 36 kg",{ix:11,k:"desplante",m:"reps",b:"3 · Circuito C"}),
+ e("Remo a una mano",4,"5 por lado · 22 kg",{ix:5,k:"row",m:"reps",b:"3 · Circuito C"}),
+ e("Plancha",4,"60 s",{ix:13,k:"plancha",m:"seg",tm:[{l:"1:00",w:60,n:1}],b:"3 · Circuito C"})];
+const FZA_DESDE3="2026-12-22";
 const FZA_DESDE="2026-12-10";
-const fzaPlan=ds=>ds<FZA_DESDE?FZA_V1:FZA_V2;
-const FZA_ALL={};[...FZA_V1,...FZA_V2].forEach(x=>{FZA_ALL[x.ix]=x});
-const FZA_LIST=[...FZA_V2,...FZA_V1.filter(x=>!FZA_V2.some(y=>y.ix===x.ix))];
+const fzaPlan=ds=>ds>=FZA_DESDE3?FZA_V3:ds<FZA_DESDE?FZA_V1:FZA_V2;
+const FZA_ALL={};[...FZA_V1,...FZA_V2,...FZA_V3].forEach(x=>{FZA_ALL[x.ix]=x});
+const FZA_LIST=[...FZA_V3,...FZA_V2.filter(x=>!FZA_V3.some(y=>y.ix===x.ix)),...FZA_V1.filter(x=>![...FZA_V3,...FZA_V2].some(y=>y.ix===x.ix))];
 const fkey=(ds,i)=>"fza-"+ds+"-e"+i;
 function fzaState(ds){let n=0,t=0;fzaPlan(ds).forEach(x=>{const ss=(REG[fkey(ds,x.ix)]||{}).sets||[];for(let s=0;s<x.s;s++){t++;if(ss[s]&&ss[s].ok)n++}});return n===0?0:n===t?2:1}
 function prevFza(x,i,k){const m=/^fza-(\d{4}-\d\d-\d\d)-e\d+$/.exec(k);if(!m)return null;const n=dayNum(m[1]);
@@ -825,7 +836,7 @@ function renderFza(){if(!ui.fzaDate)ui.fzaDate=today();const ds=ui.fzaDate,T=day
   document.getElementById("dLbl").textContent=dLabel(ds);document.getElementById("dNext").disabled=dayNum(ds)>=T;
   const list=document.getElementById("list");list.innerHTML="";
   if(fzaState(ds)===2)list.appendChild(el("div","daydone","Rutina de fuerza completa. La Diaria de este día también cuenta como hecha."));
-  else list.appendChild(el("div","info","Calentá 5 minutos. En las superseries alterná los dos ejercicios con 60–90 s de descanso. Al completar toda la rutina, la Diaria del día queda marcada."));
+  else list.appendChild(el("div","info","Calentá 5 minutos. Hacé un ejercicio de cada circuito, uno detrás del otro, y descansá 60–90 s entre rondas. Al completar toda la rutina, la Diaria del día queda marcada."));
   let b=null;fzaPlan(ds).forEach(x=>{if(x.b!==b){b=x.b;list.appendChild(el("div","divider",b))}list.appendChild(card(null,null,x.ix,x,fkey(ds,x.ix)))})}
 const dateKey=()=>ui.prog==="fza"?"fzaDate":"diaDate";
 document.getElementById("dPrev").onclick=()=>{const k=dateKey();ui[k]=dsOf(dayNum(ui[k]||today())-1);render()};
@@ -870,7 +881,7 @@ function rows(p=ui.prog){ // una fila por ejercicio-semana con datos
       reps,sum:nums.reduce((a,b)=>a+b,0),max:Math.max(0,...nums),peso:L.peso||"",variante:L.variante||""})}))));return out}
 function renderProgFza(){const ds=fzaDates();const done=ds.filter(d=>fzaState(d)===2);const T=dayNum(today());
   document.getElementById("fzW").textContent=fzaWeek();document.getElementById("fz4").textContent=done.filter(d=>dayNum(d)>T-28).length;document.getElementById("fzT").textContent=done.length;
-  const sel=document.getElementById("fzSel");if(!sel.options.length)FZA_LIST.forEach(x=>{const o=el("option",null,x.n+(FZA_V2.some(y=>y.ix===x.ix)?"":" (anterior)"));o.value=x.ix;sel.appendChild(o)});
+  const sel=document.getElementById("fzSel");if(!sel.options.length)FZA_LIST.forEach(x=>{const o=el("option",null,x.n+(FZA_V3.some(y=>y.ix===x.ix)?"":" (anterior)"));o.value=x.ix;sel.appendChild(o)});
   const i=+(sel.value||0),x=FZA_ALL[i];const tb=document.getElementById("fzTable");tb.innerHTML="";const h=el("tr");["Fecha","Series","Peso / variante"].forEach(s=>h.appendChild(el("th",null,s)));tb.appendChild(h);
   const R2=ds.slice().reverse().map(d=>({d,L:REG[fkey(d,i)]})).filter(r=>r.L&&!isEmpty(r.L)).slice(0,20);
   if(!R2.length){const tr=el("tr");const td=el("td","empty","Todavía no hay registros de este ejercicio.");td.colSpan=3;tr.appendChild(td);tb.appendChild(tr);return}
